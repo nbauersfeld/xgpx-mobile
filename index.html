@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">
 <style>
   :root {
     --bg: #f4f5f7; --karte: #ffffff; --text: #16202a; --matt: #64707d;
@@ -113,7 +113,7 @@
   </form>
 </dialog>
 
-<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js" integrity="sha384-nXMl9YiLoSG5KBPTFgvxVuIqQQcqIvo0bFrvoEaGJC6r7IibIzF1S36Zbf/sKBtL" crossorigin="anonymous"></script>
 <script>
 "use strict";
 const SPEICHER = { repo: "xgpx.repo", token: "xgpx.token", daten: "xgpx.letzte" };
@@ -135,8 +135,9 @@ function komma(x, stellen) { return x.toFixed(stellen).replace(".", ","); }
 function tempo(d) {
   if (!d.tempo_ms) return ["–", d.zu_fuss ? "min/km" : "km/h"];
   if (!d.zu_fuss) return [komma(d.tempo_ms * 3.6, 1), "km/h"];
-  const s = 1000 / d.tempo_ms;
-  return [`${Math.floor(s / 60)}:${zwei(Math.round(s % 60) % 60)}`, "min/km"];
+  // Erst auf ganze Sekunden, dann teilen: 4:59,6 ist 5:00, nicht 4:00 (Kilometer 8 am 13.12.2026)
+  const s = Math.round(1000 / d.tempo_ms);
+  return [`${Math.floor(s / 60)}:${zwei(s % 60)}`, "min/km"];
 }
 function datum(iso) {
   if (!iso) return "";
